@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartKharch — Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg:       #0a0e1a;
+            --surface:  #111827;
+            --surface2: #1f2937;
+            --border:   #1f2937;
+            --green:    #00d48c;
+            --green2:   #009966;
+            --red:      #f87171;
+            --amber:    #fbbf24;
+            --blue:     #60a5fa;
+            --purple:   #a78bfa;
+            --txt:      #f9fafb;
+            --txt2:     #9ca3af;
+            --txt3:     #4b5563;
+            --sidebar-w: 240px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--txt); display: flex; min-height: 100vh; }
+
+        /* ── SIDEBAR ──────────────────────── */
+        .sidebar {
+            width: var(--sidebar-w);
+            min-height: 100vh;
+            background: var(--surface);
+            border-right: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+            padding: 28px 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 50;
+        }
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 36px;
+            padding-left: 4px;
+        }
+        .sidebar-logo .licon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--green), var(--green2));
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sidebar-logo .licon i { font-size: 16px; color: white; }
+        .sidebar-logo span { font-size: 18px; font-weight: 800; color: var(--txt); letter-spacing: -0.3px; }
+
+        .nav-section { margin-bottom: 28px; }
+        .nav-label { font-size: 10px; font-weight: 600; color: var(--txt3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; padding-left: 12px; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            color: var(--txt2);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            margin-bottom: 2px;
+        }
+        .nav-item i { width: 18px; text-align: center; font-size: 14px; }
+        .nav-item:hover { background: var(--surface2); color: var(--txt); }
+        .nav-item.active { background: rgba(0,212,140,0.12); color: var(--green); }
+        .nav-item.active i { color: var(--green); }
+
+        .sidebar-bottom { margin-top: auto; }
+        .user-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: var(--surface2);
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, var(--green), var(--green2));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            color: white;
+            flex-shrink: 0;
+        }
+        .user-info { overflow: hidden; }
+        .user-info .uname { font-size: 13px; font-weight: 600; color: var(--txt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-info .urole { font-size: 11px; color: var(--txt3); }
+        .btn-logout {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            color: var(--red);
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: 0.2s;
+            background: rgba(248,113,113,0.08);
+        }
+        .btn-logout:hover { background: rgba(248,113,113,0.15); }
+
+        /* ── MAIN CONTENT ─────────────────── */
+        .main {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            padding: 28px 32px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+        .page-header h1 { font-size: 22px; font-weight: 700; color: var(--txt); }
+        .page-header .month-badge {
+            background: var(--surface);
+            border: 1px solid rgba(255,255,255,0.06);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            color: var(--txt2);
+        }
+
+        /* Flash messages */
+        .flash { padding: 12px 16px; border-radius: 10px; font-size: 13px; font-weight: 500; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+        .flash-success { background: rgba(0,212,140,0.1); color: var(--green); border: 1px solid rgba(0,212,140,0.2); }
+        .flash-error { background: rgba(248,113,113,0.1); color: var(--red); border: 1px solid rgba(248,113,113,0.2); }
+
+        /* ── KPI CARDS ───────────────────── */
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+        .kpi {
+            background: var(--surface);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 22px 20px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+        .kpi:hover { transform: translateY(-2px); }
+        .kpi-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+        .kpi-icon i { font-size: 16px; }
+        .kpi.income .kpi-icon { background: rgba(0,212,140,0.12); }
+        .kpi.income .kpi-icon i { color: var(--green); }
+        .kpi.expense .kpi-icon { background: rgba(248,113,113,0.12); }
+        .kpi.expense .kpi-icon i { color: var(--red); }
+        .kpi.savings .kpi-icon { background: rgba(96,165,250,0.12); }
+        .kpi.savings .kpi-icon i { color: var(--blue); }
+        .kpi.score .kpi-icon { background: rgba(167,139,250,0.12); }
+        .kpi.score .kpi-icon i { color: var(--purple); }
+        .kpi-label { font-size: 11px; font-weight: 600; color: var(--txt3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+        .kpi-value { font-size: 26px; font-weight: 800; color: var(--txt); line-height: 1; }
+        .kpi-sub { font-size: 11px; color: var(--txt3); margin-top: 4px; }
+
+        /* ── ALERTS BANNER ───────────────── */
+        .alerts-section { margin-bottom: 24px; }
+        .alert-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            background: var(--surface);
+            border: 1px solid rgba(248,113,113,0.2);
+            border-left: 4px solid var(--red);
+            border-radius: 12px;
+            margin-bottom: 8px;
+            animation: pulseAlert 2s ease-in-out infinite;
+        }
+        @keyframes pulseAlert {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(248,113,113,0); }
+            50% { box-shadow: 0 0 12px rgba(248,113,113,0.15); }
+        }
+        .alert-item .atype {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            background: rgba(248,113,113,0.15);
+            color: var(--red);
+            white-space: nowrap;
+        }
+        .alert-item.anomaly { border-left-color: var(--amber); }
+        .alert-item.anomaly .atype { background: rgba(251,191,36,0.15); color: var(--amber); }
+        .alert-item .amsg { font-size: 13px; color: var(--txt2); }
+        .alert-item .atime { font-size: 11px; color: var(--txt3); margin-left: auto; white-space: nowrap; }
+
+        /* ── MAIN GRID ───────────────────── */
+        .content-grid { display: grid; grid-template-columns: 1fr 380px; gap: 20px; }
+        .left-col { display: flex; flex-direction: column; gap: 20px; }
+        .right-col { display: flex; flex-direction: column; gap: 20px; }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 22px;
+        }
+        .ph {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        .ph h3 { font-size: 14px; font-weight: 600; color: var(--txt); display: flex; align-items: center; gap: 8px; }
+        .ph h3 i { color: var(--green); font-size: 13px; }
+
+        /* ── CHARTS ──────────────────────── */
+        .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .chart-wrap { position: relative; height: 220px; }
+
+        /* ── SCORE RING ──────────────────── */
+        .score-ring-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 0;
+        }
+        .ring-svg { width: 160px; height: 160px; }
+        .ring-track { fill: none; stroke: var(--surface2); stroke-width: 12; }
+        .ring-fill {
+            fill: none;
+            stroke-width: 12;
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+            transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .ring-label { text-anchor: middle; dominant-baseline: middle; font-family: 'Inter', sans-serif; }
+        .score-grade {
+            margin-top: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: rgba(0,212,140,0.12);
+            color: var(--green);
+        }
+        .score-desc { font-size: 11px; color: var(--txt3); margin-top: 6px; text-align: center; }
+
+        /* ── BUDGET BARS ─────────────────── */
+        .budget-item { margin-bottom: 16px; }
+        .budget-item:last-child { margin-bottom: 0; }
+        .budget-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+        .budget-name { font-size: 13px; font-weight: 500; color: var(--txt); }
+        .budget-amounts { font-size: 11px; color: var(--txt3); }
+        .bar-track { height: 6px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 99px; transition: width 1s ease; }
+        .bar-ok { background: linear-gradient(90deg, var(--green), var(--green2)); }
+        .bar-warn { background: linear-gradient(90deg, var(--amber), #f59e0b); }
+        .bar-over { background: linear-gradient(90deg, var(--red), #ef4444); }
+
+        /* ── TRANSACTIONS TABLE ──────────── */
+        .filter-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .filter-row select, .filter-row input[type=date] {
+            padding: 8px 12px;
+            background: var(--surface2);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 8px;
+            color: var(--txt2);
+            font-size: 12px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .filter-row select:focus, .filter-row input[type=date]:focus { border-color: var(--green); }
+        .filter-row button {
+            padding: 8px 14px;
+            background: var(--green);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: 0.2s;
+        }
+        .filter-row button:hover { background: var(--green2); }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { font-size: 10px; font-weight: 600; color: var(--txt3); text-transform: uppercase; letter-spacing: 0.5px; padding: 0 0 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        td { padding: 13px 0; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        .badge { padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+        .badge-income { background: rgba(0,212,140,0.12); color: var(--green); }
+        .badge-expense { background: rgba(248,113,113,0.12); color: var(--red); }
+        .del-btn { background: none; border: none; color: var(--txt3); cursor: pointer; padding: 4px 8px; border-radius: 6px; transition: 0.2s; }
+        .del-btn:hover { color: var(--red); background: rgba(248,113,113,0.1); }
+        .btn-export {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            background: var(--surface2);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 8px;
+            color: var(--txt2);
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .btn-export:hover { border-color: var(--green); color: var(--green); }
+
+        /* ── FORMS ───────────────────────── */
+        .form-panel { border-top: 3px solid var(--green); }
+        .form-panel.budget { border-top-color: var(--purple); }
+        .fg { margin-bottom: 14px; }
+        .fg label { display: block; font-size: 10px; font-weight: 600; color: var(--txt3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 7px; }
+        .fg input, .fg select, .fg textarea {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--surface2);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 9px;
+            color: var(--txt);
+            font-size: 13px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: 0.2s;
+            appearance: none;
+        }
+        .fg input:focus, .fg select:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(0,212,140,0.1); }
+        .fg select option { background: #1f2937; }
+        .fg input::placeholder { color: var(--txt3); }
+        .fg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .check-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+        .check-row input[type=checkbox] { accent-color: var(--green); width: 15px; height: 15px; }
+        .check-row label { font-size: 12px; color: var(--txt2); cursor: pointer; }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--green), var(--green2));
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,212,140,0.3); }
+        .btn-submit.purple { background: linear-gradient(135deg, var(--purple), #7c3aed); }
+        .btn-submit.purple:hover { box-shadow: 0 6px 20px rgba(167,139,250,0.3); }
+
+        /* Recurring badge in table */
+        .rec-dot { width: 6px; height: 6px; background: var(--amber); border-radius: 50%; display: inline-block; margin-left: 4px; vertical-align: middle; }
+
+        .empty-state { text-align: center; padding: 30px; color: var(--txt3); font-size: 13px; }
+        .empty-state i { font-size: 28px; margin-bottom: 8px; display: block; }
+
+        /* scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 2px; }
+    </style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ──────────────────────────────────── -->
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <div class="licon"><i class="fa-solid fa-wallet"></i></div>
+        <span>SmartKharch</span>
+    </div>
+
+    <div class="nav-section">
+        <div class="nav-label">Main</div>
+        <a href="#" class="nav-item active"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+        <a href="#transactions" class="nav-item"><i class="fa-solid fa-list"></i> Transactions</a>
+        <a href="#budgets" class="nav-item"><i class="fa-solid fa-bullseye"></i> Budgets</a>
+    </div>
+
+    <div class="nav-section">
+        <div class="nav-label">Reports</div>
+        <a href="{{ url_for('export_csv') }}" class="nav-item"><i class="fa-solid fa-download"></i> Export CSV</a>
+    </div>
+
+    <div class="sidebar-bottom">
+        <div class="user-pill">
+            <div class="user-avatar">{{ name[0].upper() }}</div>
+            <div class="user-info">
+                <div class="uname">{{ name }}</div>
+                <div class="urole">Personal Account</div>
+            </div>
+        </div>
+        <a href="{{ url_for('logout') }}" class="btn-logout">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+        </a>
+    </div>
+</aside>
+
+<!-- ── MAIN ─────────────────────────────────────── -->
+<main class="main">
+
+    <div class="page-header">
+        <h1>Good day, {{ name.split()[0] }} 👋</h1>
+        <span class="month-badge"><i class="fa-regular fa-calendar" style="margin-right:6px;color:var(--green)"></i>
+            {% if summary %}{{ summary.month_year }}{% else %}—{% endif %}
+        </span>
+    </div>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">
+            <i class="fa-solid {% if category == 'success' %}fa-circle-check{% else %}fa-circle-exclamation{% endif %}"></i>
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- KPI CARDS -->
+    {% if summary %}
+    <div class="kpi-grid">
+        <div class="kpi income">
+            <div class="kpi-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+            <div class="kpi-label">Total Income</div>
+            <div class="kpi-value">Rs {{ "{:,.0f}".format(summary.total_income) }}</div>
+            <div class="kpi-sub">This month</div>
+        </div>
+        <div class="kpi expense">
+            <div class="kpi-icon"><i class="fa-solid fa-arrow-trend-down"></i></div>
+            <div class="kpi-label">Total Expense</div>
+            <div class="kpi-value">Rs {{ "{:,.0f}".format(summary.total_expense) }}</div>
+            <div class="kpi-sub">This month</div>
+        </div>
+        <div class="kpi savings">
+            <div class="kpi-icon"><i class="fa-solid fa-piggy-bank"></i></div>
+            <div class="kpi-label">Net Savings</div>
+            <div class="kpi-value">Rs {{ "{:,.0f}".format(summary.savings) }}</div>
+            <div class="kpi-sub">{{ "%.1f"|format((summary.savings / summary.total_income * 100) if summary.total_income > 0 else 0) }}% saved</div>
+        </div>
+        <div class="kpi score">
+            <div class="kpi-icon"><i class="fa-solid fa-star"></i></div>
+            <div class="kpi-label">Kharch Score</div>
+            <div class="kpi-value">{{ summary.smartkharch_score }}<span style="font-size:14px;color:var(--txt3);font-weight:400"> /100</span></div>
+            <div class="kpi-sub">Financial health</div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ALERTS -->
+    {% if alerts %}
+    <div class="alerts-section">
+        {% for a in alerts %}
+        <div class="alert-item {% if 'anomaly' in a.alert_type %}anomaly{% endif %}">
+            <i class="fa-solid {% if 'anomaly' in a.alert_type %}fa-triangle-exclamation{% else %}fa-bell{% endif %}"
+               style="color: {% if 'anomaly' in a.alert_type %}var(--amber){% else %}var(--red){% endif %}; font-size: 15px;"></i>
+            <span class="atype">{{ a.alert_type.replace('_',' ') }}</span>
+            <span class="amsg">{{ a.message }}</span>
+            <span class="atime"><i class="fa-regular fa-clock" style="margin-right:4px;"></i>{{ a.triggered_at.strftime('%b %d') }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- CONTENT GRID -->
+    <div class="content-grid">
+
+        <!-- LEFT COLUMN -->
+        <div class="left-col">
+
+            <!-- Charts -->
+            <div class="panel">
+                <div class="ph">
+                    <h3><i class="fa-solid fa-chart-pie"></i> Spending Analytics</h3>
+                </div>
+                <div class="charts-row">
+                    <div>
+                        <div style="font-size:11px;color:var(--txt3);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;font-weight:600;">By Category</div>
+                        <div class="chart-wrap"><canvas id="doughnutChart"></canvas></div>
+                    </div>
+                    <div>
+                        <div style="font-size:11px;color:var(--txt3);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;font-weight:600;">Income vs Expense</div>
+                        <div class="chart-wrap"><canvas id="barChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transactions -->
+            <div class="panel" id="transactions">
+                <div class="ph">
+                    <h3><i class="fa-solid fa-receipt"></i> Recent Transactions</h3>
+                    <a href="{{ url_for('export_csv') }}" class="btn-export">
+                        <i class="fa-solid fa-file-csv"></i> Export
+                    </a>
+                </div>
+
+                <form action="{{ url_for('dashboard') }}" method="GET" class="filter-row">
+                    <input type="date" name="start_date" value="{{ request.args.get('start_date','') }}">
+                    <input type="date" name="end_date" value="{{ request.args.get('end_date','') }}">
+                    <select name="filter_type">
+                        <option value="">All Types</option>
+                        <option value="income" {% if request.args.get('filter_type')=='income' %}selected{% endif %}>Income</option>
+                        <option value="expense" {% if request.args.get('filter_type')=='expense' %}selected{% endif %}>Expense</option>
+                    </select>
+                    <button type="submit"><i class="fa-solid fa-filter" style="margin-right:5px;"></i>Filter</button>
+                </form>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Details</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for txn in transactions %}
+                        <tr>
+                            <td style="color:var(--txt3);white-space:nowrap;">{{ txn.date.strftime('%d %b %Y') }}</td>
+                            <td>
+                                <div style="font-weight:600;color:var(--txt);">{{ txn.category }}
+                                    {% if txn.is_recurring %}<span class="rec-dot" title="Recurring"></span>{% endif %}
+                                </div>
+                                <div style="font-size:11px;color:var(--txt3);">{{ txn.notes or '—' }}</div>
+                            </td>
+                            <td><span class="badge {% if txn.type=='income' %}badge-income{% else %}badge-expense{% endif %}">{{ txn.type }}</span></td>
+                            <td style="font-weight:700;color:{% if txn.type=='income' %}var(--green){% else %}var(--txt){% endif %};">
+                                {{ '+' if txn.type=='income' else '-' }}Rs {{ "{:,.0f}".format(txn.amount) }}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('delete_transaction', txn_id=txn.transaction_id) }}"
+                                   class="del-btn" onclick="return confirm('Delete this transaction?');" title="Delete">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5">
+                                <div class="empty-state">
+                                    <i class="fa-regular fa-folder-open"></i>
+                                    No transactions found
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="right-col">
+
+            <!-- Score Ring -->
+            {% if summary %}
+            <div class="panel" style="text-align:center;">
+                <div class="ph" style="justify-content:center;">
+                    <h3><i class="fa-solid fa-shield-halved"></i> Financial Health Score</h3>
+                </div>
+                <div class="score-ring-wrap">
+                    {% set score = summary.smartkharch_score %}
+                    {% set circ = 3.14159 * 2 * 54 %}
+                    {% set offset = circ * (1 - score / 100) %}
+                    {% set color = '#00d48c' if score >= 70 else ('#fbbf24' if score >= 40 else '#f87171') %}
+                    <svg class="ring-svg" viewBox="0 0 120 120">
+                        <circle class="ring-track" cx="60" cy="60" r="54"/>
+                        <circle class="ring-fill" cx="60" cy="60" r="54"
+                            stroke="{{ color }}"
+                            stroke-dasharray="{{ circ }}"
+                            stroke-dashoffset="{{ offset }}"/>
+                        <text x="60" y="55" class="ring-label" font-size="22" font-weight="800" fill="{{ color }}">{{ score }}</text>
+                        <text x="60" y="72" class="ring-label" font-size="9" fill="#6b7280">/100</text>
+                    </svg>
+                    <div class="score-grade">
+                        {% if score >= 80 %}Excellent{% elif score >= 60 %}Good{% elif score >= 40 %}Fair{% else %}Needs Work{% endif %}
+                    </div>
+                    <div class="score-desc">Based on budget adherence this month</div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Budget Progress -->
+            {% if budget_data %}
+            <div class="panel" id="budgets">
+                <div class="ph">
+                    <h3><i class="fa-solid fa-bullseye"></i> Budget Progress</h3>
+                </div>
+                {% for b in budget_data %}
+                {% set pct = [[(b.spent / b.budget * 100) if b.budget > 0 else 0, 0]|max, 100]|min %}
+                <div class="budget-item">
+                    <div class="budget-row">
+                        <span class="budget-name">{{ b.category }}</span>
+                        <span class="budget-amounts">Rs {{ "{:,.0f}".format(b.spent) }} / {{ "{:,.0f}".format(b.budget) }}</span>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill {% if pct >= 100 %}bar-over{% elif pct >= 80 %}bar-warn{% else %}bar-ok{% endif %}"
+                             style="width: {{ pct }}%;"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Add Transaction Form -->
+            <div class="panel form-panel">
+                <div class="ph">
+                    <h3><i class="fa-solid fa-plus-circle"></i> Add Transaction</h3>
+                </div>
+                <form action="{{ url_for('add_transaction') }}" method="POST">
+                    <div class="fg-row">
+                        <div class="fg">
+                            <label>Type</label>
+                            <select name="type" required>
+                                <option value="expense">Expense</option>
+                                <option value="income">Income</option>
+                            </select>
+                        </div>
+                        <div class="fg">
+                            <label>Category</label>
+                            <select name="category_id" required>
+                                <option value="">Select</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.category_id }}">{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="fg-row">
+                        <div class="fg">
+                            <label>Amount (PKR)</label>
+                            <input type="number" step="0.01" name="amount" placeholder="0.00" required>
+                        </div>
+                        <div class="fg">
+                            <label>Date</label>
+                            <input type="date" name="date" required>
+                        </div>
+                    </div>
+                    <div class="fg">
+                        <label>Notes (optional)</label>
+                        <input type="text" name="notes" placeholder="What was this for?">
+                    </div>
+                    <div class="check-row">
+                        <input type="checkbox" name="is_recurring" id="rec">
+                        <label for="rec">Mark as recurring transaction</label>
+                    </div>
+                    <button type="submit" class="btn-submit">
+                        <i class="fa-solid fa-plus" style="margin-right:6px;"></i>Save Transaction
+                    </button>
+                </form>
+            </div>
+
+            <!-- Set Budget Form -->
+            <div class="panel form-panel budget">
+                <div class="ph">
+                    <h3><i class="fa-solid fa-sliders" style="color:var(--purple);"></i> Set Budget</h3>
+                </div>
+                <form action="{{ url_for('set_budget') }}" method="POST">
+                    <div class="fg">
+                        <label>Category</label>
+                        <select name="category_id" required>
+                            <option value="">Select Category</option>
+                            {% for cat in categories if cat.type == 'expense' %}
+                            <option value="{{ cat.category_id }}">{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="fg-row">
+                        <div class="fg">
+                            <label>Month</label>
+                            <input type="month" name="month_year" required>
+                        </div>
+                        <div class="fg">
+                            <label>Limit (PKR)</label>
+                            <input type="number" step="0.01" name="amount" placeholder="0.00" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit purple">
+                        <i class="fa-solid fa-floppy-disk" style="margin-right:6px;"></i>Save Budget
+                    </button>
+                </form>
+            </div>
+
+        </div><!-- end right-col -->
+    </div><!-- end content-grid -->
+</main>
+
+<script>
+const GREEN = '#00d48c', RED = '#f87171', AMBER = '#fbbf24', BLUE = '#60a5fa',
+      PURPLE = '#a78bfa', GRAY = '#374151', TXT2 = '#9ca3af';
+
+const labels = {{ chart_labels | tojson | safe }};
+const values = {{ chart_values | tojson | safe }};
+const palette = [GREEN, RED, AMBER, BLUE, PURPLE, '#34d399', '#f472b6', '#fb923c'];
+
+// Doughnut chart
+const dCtx = document.getElementById('doughnutChart');
+if (dCtx && values.length) {
+    new Chart(dCtx, {
+        type: 'doughnut',
+        data: {
+            labels,
+            datasets: [{ data: values, backgroundColor: palette, borderWidth: 0, hoverOffset: 6 }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            cutout: '68%',
+            plugins: {
+                legend: { position: 'bottom', labels: { color: TXT2, usePointStyle: true, pointStyle: 'circle', padding: 12, font: { family: 'Inter', size: 11 } } },
+                tooltip: { callbacks: { label: ctx => ` Rs ${ctx.parsed.toLocaleString()}` } }
+            }
+        }
+    });
+}
+
+// Bar chart — income vs expense
+const bCtx = document.getElementById('barChart');
+const income = {{ summary.total_income if summary else 0 }};
+const expense = {{ summary.total_expense if summary else 0 }};
+if (bCtx) {
+    new Chart(bCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Income', 'Expense', 'Savings'],
+            datasets: [{
+                data: [income, expense, income - expense],
+                backgroundColor: [
+                    'rgba(0,212,140,0.8)',
+                    'rgba(248,113,113,0.8)',
+                    'rgba(96,165,250,0.8)'
+                ],
+                borderRadius: 8,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` Rs ${ctx.parsed.y.toLocaleString()}` } } },
+            scales: {
+                x: { ticks: { color: TXT2, font: { size: 11 } }, grid: { display: false } },
+                y: { ticks: { color: TXT2, font: { size: 10 }, callback: v => 'Rs ' + (v/1000).toFixed(0) + 'k' }, grid: { color: 'rgba(255,255,255,0.04)' } }
+            }
+        }
+    });
+}
+</script>
+</body>
+</html>

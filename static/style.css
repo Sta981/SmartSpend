@@ -1,0 +1,120 @@
+:root {
+    --bg-charcoal: #eef2f5;
+    --navy-blue: #1b263b;
+    --teal-accent: #008080;
+    --teal-hover: #006666;
+    --white: #ffffff;
+    --text-grey: #6c757d;
+    --error-red: #d9534f;
+    --success-green: #5cb85c;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    background-color: var(--bg-charcoal);
+}
+
+/* Login/Register Container Styles */
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    width: 100%;
+}
+
+.login-card {
+    background-color: var(--white);
+    padding: 40px 30px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(27, 38, 59, 0.08);
+    width: 100%;
+    max-width: 400px;
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.login-header h2 {
+    color: var(--navy-blue);
+    font-weight: 600;
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.login-header p {
+    color: var(--text-grey);
+    font-size: 14px;
+}
+
+.input-group {
+    margin-bottom: 20px;
+}
+
+.input-group label {
+    display: block;
+    color: var(--navy-blue);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #dce1e6;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: border-color 0.3s;
+    outline: none;
+}
+
+.input-group input:focus {
+    border-color: var(--teal-accent);
+}
+
+.btn-primary {
+    width: 100%;
+    padding: 12px;
+    background-color: var(--teal-accent);
+    color: var(--white);
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    margin-top: 10px;
+}
+
+.btn-primary:hover {
+    background-color: var(--teal-hover);
+}
+
+.alert {
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    text-align: center;
+}
+
+.alert-error {
+    background-color: #fdeaea;
+    color: var(--error-red);
+    border: 1px solid #f5c6c6;
+}
+
+.alert-success {
+    background-color: #eaf6ea;
+    color: var(--success-green);
+    border: 1px solid #c6e6c6;
+}

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartKharch — Register</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: #0a0e1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: -20%;
+            right: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: floatOrb 9s ease-in-out infinite;
+            pointer-events: none;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -20%;
+            left: -10%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(0,212,140,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: floatOrb 11s ease-in-out infinite reverse;
+            pointer-events: none;
+        }
+        @keyframes floatOrb {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-20px, 20px); }
+        }
+        .grid-bg {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+        }
+
+        .card {
+            background: #111827;
+            border-radius: 24px;
+            padding: 48px 44px;
+            width: 480px;
+            max-width: 95vw;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 32px;
+        }
+        .logo .iw {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #00d48c, #009966);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo .iw i { color: white; font-size: 18px; }
+        .logo span { font-size: 20px; font-weight: 800; color: #f9fafb; }
+
+        h2 { font-size: 24px; font-weight: 700; color: #f9fafb; margin-bottom: 6px; }
+        .sub { font-size: 13px; color: #6b7280; margin-bottom: 28px; }
+
+        .alert { padding: 12px 16px; border-radius: 10px; font-size: 13px; font-weight: 500; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+        .alert-error { background: rgba(239,68,68,0.1); color: #f87171; border: 1px solid rgba(239,68,68,0.2); }
+        .alert-success { background: rgba(0,212,140,0.1); color: #00d48c; border: 1px solid rgba(0,212,140,0.2); }
+
+        .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+        .ig { margin-bottom: 18px; }
+        .ig label { display: block; font-size: 11px; font-weight: 600; color: #9ca3af; margin-bottom: 7px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .iw2 { position: relative; }
+        .iw2 i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #4b5563; font-size: 13px; }
+        .iw2 input, .iw2 select {
+            width: 100%;
+            padding: 12px 12px 12px 38px;
+            background: #1f2937;
+            border: 1px solid #374151;
+            border-radius: 10px;
+            color: #f9fafb;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: all 0.2s;
+            appearance: none;
+        }
+        .iw2 input:focus, .iw2 select:focus { border-color: #00d48c; box-shadow: 0 0 0 3px rgba(0,212,140,0.12); }
+        .iw2 input::placeholder { color: #4b5563; }
+        .iw2 select option { background: #1f2937; }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #00d48c, #009966);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 4px;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,212,140,0.35); }
+
+        .login-link { text-align: center; margin-top: 22px; font-size: 13px; color: #6b7280; }
+        .login-link a { color: #00d48c; text-decoration: none; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="card">
+        <div class="logo">
+            <div class="iw"><i class="fa-solid fa-wallet"></i></div>
+            <span>SmartKharch</span>
+        </div>
+        <h2>Create your account</h2>
+        <p class="sub">Start tracking smarter today — it's free.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">
+                <i class="fa-solid {% if category == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %}"></i>
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('register') }}" method="POST">
+            <div class="ig">
+                <label>Full Name</label>
+                <div class="iw2">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" name="name" required placeholder="Syed Tahir Ali">
+                </div>
+            </div>
+            <div class="ig">
+                <label>Email Address</label>
+                <div class="iw2">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" name="email" required placeholder="you@example.com">
+                </div>
+            </div>
+            <div class="row2">
+                <div class="ig">
+                    <label>Password</label>
+                    <div class="iw2">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" name="password" required placeholder="••••••••">
+                        <input type="text" name="phone" placeholder="+923001234567" required>
+                    </div>
+                </div>
+                <div class="ig">
+                    <label>Currency</label>
+                    <div class="iw2">
+                        <i class="fa-solid fa-coins"></i>
+                        <select name="currency">
+                            <option value="PKR" selected>PKR — Pakistani Rupee</option>
+                            <option value="USD">USD — US Dollar</option>
+                            <option value="EUR">EUR — Euro</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="btn">
+                <i class="fa-solid fa-user-plus" style="margin-right: 8px;"></i>
+                Create Account
+            </button>
+        </form>
+        <p class="login-link">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+    </div>
+</body>
+</html>
